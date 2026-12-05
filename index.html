@@ -376,8 +376,16 @@ html.zz[data-halo] .np-temp, html.zz[data-halo] .wg-temp{ text-shadow:0 0 18px v
 .wg-kv span{ font-size:min(4.6cqw, 17px); color:var(--muted); }
 .wg-kv b{ font-size:min(11cqw, 52px); line-height:1.05; }
 @media (orientation: landscape) and (max-height: 600px){
-  .wg-top .emo{ font-size:min(16cqw, 24dvh); } .wg-temp{ font-size:min(15cqw, 22dvh); }
-  .wg-kv b{ font-size:min(9cqw, 13dvh); }
+  /* apaïsat: la finestra gran fa l'alçada de la pantalla (com el rellotge) i ho posa tot en una fila */
+  #wMeteo.expanded:has(.pane.on.wx-gran){ bottom:auto; height:calc(100dvh - 20px - env(safe-area-inset-bottom)); }
+  .card.expanded .pane.wx-gran{ display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto minmax(0,1fr);
+    column-gap:4cqw; align-items:center; justify-content:stretch; }
+  .wx-gran .t{ grid-column:1 / -1; }
+  .wg-top{ gap:3cqw; min-width:0; }
+  .wg-top .emo{ font-size:min(13cqw, 26dvh); } .wg-temp{ font-size:min(13cqw, 25dvh); } .wg-desc{ font-size:min(4.2cqw, 7dvh); }
+  .wg-kv{ grid-template-columns:1fr; gap:min(10px, 2.5dvh); }
+  .wg-kv > div{ padding:min(12px, 2.6dvh) 16px; }
+  .wg-kv span{ font-size:min(3.4cqw, 5dvh); } .wg-kv b{ font-size:min(7cqw, 12dvh); }
 }
 
 </style>
