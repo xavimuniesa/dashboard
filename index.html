@@ -309,7 +309,7 @@ html.zz .k-top .dot{ background:var(--lume); }
 
 /* ================= MODE Zz: botons de to i de tauleta de nit ================= */
 #zzTo{ min-width:36px; padding:0; }
-#zzTo i{ width:16px; height:16px; border-radius:50%; display:block; box-shadow:0 0 0 1px var(--line); }
+#zzTo i{ width:18px; height:18px; border-radius:50%; display:block; box-shadow:0 0 0 1px var(--line); }
 #npBtn{ min-width:40px; padding:0; font-size:12px; }
 #soBtn{ min-width:38px; padding:0; }
 #soBtn svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -323,6 +323,8 @@ html.zz.np .lower > .slot{ visibility:hidden; }
 .np-row{ display:flex; align-items:center; justify-content:center; gap:.18em; font-size:clamp(72px, 26vw, 132px); line-height:1; }
 .np-row .emo{ font-size:.82em; }
 .np-temp{ font-weight:700; letter-spacing:-.02em; }
+.np-kv{ display:flex; gap:1.4em; justify-content:center; font-size:clamp(15px, 4.6vw, 22px); color:var(--muted); margin-top:-4px; }
+.np-kv b{ color:var(--ink); font-weight:700; }
 .np-date{ font-size:clamp(19px, 6vw, 30px); font-weight:600; color:var(--ink); text-align:center; padding:0 12px; }
 /* ================= EN HORITZONTAL: el rellotge a l'esquerra i les finestres a la dreta ================= */
 @media (orientation: landscape) and (max-height: 600px){
@@ -343,6 +345,7 @@ html.zz.np .lower > .slot{ visibility:hidden; }
   html.zz.np .nit-panel{ container-type:inline-size; padding:10px; }
   .np-row{ font-size:min(30dvh, 25cqw); }
   .np-date{ font-size:min(7dvh, 6.2cqw); }
+  .np-kv{ font-size:min(5.2dvh, 4.4cqw); margin-top:-1dvh; }
 }
 
 /* En vertical, la finestra gran (temperatura i data) acaba just a la vora de la pantalla:
@@ -499,6 +502,7 @@ html.zz[data-halo] .np-temp, html.zz[data-halo] .wg-temp{ text-shadow:0 0 18px v
     <!-- ================= TAULETA DE NIT (només en mode Zz, amb el botó °C) ================= -->
     <section class="card nit-panel" id="wNit" aria-label="Temperatura i data">
       <div class="np-row"><span class="emo" id="npEmo">·</span><span class="np-temp" id="npTemp">--°</span></div>
+      <div class="np-kv"><span>Humitat <b id="npHum">-- %</b></span><span>Sensació <b id="npSens">--°</b></span></div>
       <div class="np-date" id="npDate">—</div>
     </section>
 
@@ -2599,14 +2603,14 @@ function kosTick(hh, mm, ss){
 }
 const mH = $('#mH'), mM = $('#mM'), mS = $('#mS');
 function monTick(now){
-  // Mondaine «stop2go»: la segonera fa la volta en 58,5 s, s'atura i la minutera salta a l'hora en punt
-  const ms = now.getMilliseconds(), sec = now.getSeconds() + (esZz ? 0 : ms/1000);
+  // Mondaine «stop2go»: la segonera fa la volta seguida en 58,5 s, s'atura a dalt i la minutera salta quan arriba el minut.
+  // Com el de debò, va sempre en moviment continu, també en mode Zz (només es redibuixa la capa de les agulles).
+  const ms = now.getMilliseconds(), sec = now.getSeconds() + ms/1000;
   const a = sec < 58.5 ? sec / 58.5 * 360 : 0;
   gira(mS, `rotate(${a.toFixed(2)} 150 150)`);
   gira(mM, `rotate(${now.getMinutes()*6} 150 150)`);
   gira(mH, `rotate(${((now.getHours() % 12)*30 + now.getMinutes()*0.5).toFixed(1)} 150 150)`);
-  if (esZz) return 1000 - ms + 4;
-  return sec < 58.5 ? 50 : (60 - sec) * 1000 + 5;
+  return sec < 58.5 ? (esZz ? 40 : 30) : (60 - sec) * 1000 + 5;
 }
 // Capes: les agulles (i tot el que tenen al damunt: eix i reflexos del vidre) passen a un SVG a part.
 // Així l'esfera, amb les seves textures i ombres, es pinta un sol cop i només es redibuixen les agulles.
@@ -3000,6 +3004,7 @@ function pintaTemps(m){
   $('#wxEmo').textContent = $('#wxEmo2').textContent = wxEmo(c.weather_code, dia);
   $('#wxTemp').textContent = $('#wxTemp2').textContent = `${T(c.temperature_2m)} °C`;
   $('#npEmo').textContent = wxEmo(c.weather_code, dia); $('#npTemp').textContent = `${T(c.temperature_2m)}°`;
+  $('#npHum').textContent = `${T(c.relative_humidity_2m)} %`; $('#npSens').textContent = `${T(c.apparent_temperature)}°`;
   $('#wxHum').textContent = `Humitat ${T(c.relative_humidity_2m)} %`;
   $('#wxDesc').textContent = wxTxt(c.weather_code);
   // finestra gran (només el que es mira d'un cop d'ull)
@@ -3494,9 +3499,11 @@ function aplicaIntensitat(){
   $('#zz-b feColorMatrix').setAttribute('values', mat(k));
   $('#zz-a-dim feColorMatrix').setAttribute('values', mat(0.5 * Math.max(k, 0.45)));
   $('#zzDn').disabled = zzNivell === 0; $('#zzUp').disabled = zzNivell === ZZ_NIVELLS.length - 1;
-  // el botó de color ensenya el to següent (meitat primer color, meitat segon)
-  const nx = zzPair(ZZ_ORDER[(ZZ_ORDER.indexOf(zzTo) + 1) % ZZ_ORDER.length]), kb = Math.max(k, .55);
-  $('#zzTo i').style.background = `linear-gradient(135deg, ${rgb(ZZ_COLS[nx[0]], kb)} 50%, ${rgb(ZZ_COLS[nx[1]], kb)} 50%)`;
+  // el punt del botó ensenya el to que hi ha ara: un color sencer, o meitat i meitat, i un anell si té resplendor
+  const kb = Math.max(k, .8), dot = $('#zzTo i'), c1 = rgb(C1, kb), c2 = rgb(C2, kb);
+  dot.style.background = p1 === p2 ? c1 : `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)`;
+  dot.style.boxShadow = ph ? `0 0 0 2px #000, 0 0 0 4px ${rgb(ZZ_COLS[ph], kb)}` : '0 0 0 1px var(--line)';
+  $('#zzTo').title = $('#zzTo').ariaLabel = 'Color Zz: ' + zzNom(zzTo) + ' (toca per canviar)';
 }
 function zzPas(d){
   const n = ZZ_ORDER.length, i = (((ZZ_ORDER.indexOf(zzTo) + d) % n) + n) % n;
