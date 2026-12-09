@@ -29,7 +29,7 @@
   --sans:'Montserrat', system-ui, -apple-system, sans-serif;
   color-scheme: dark;
 }
-html[data-skin="capitaine"]{ --bg1:#22150c; --bg2:#140c07; --card:#2a1a10; --card2:#1d120a; --line:#6b4220; --ink:#ecd6a4; --muted:#bf9f6c; --faint:#8f7550; --accent:#c98a4b; --accent2:#4fae84; --ds:#4fae84; --dg:#e07a5a; }
+html[data-skin="BLANCPAIN"]{ --bg1:#22150c; --bg2:#140c07; --card:#2a1a10; --card2:#1d120a; --line:#6b4220; --ink:#ecd6a4; --muted:#bf9f6c; --faint:#8f7550; --accent:#c98a4b; --accent2:#4fae84; --ds:#4fae84; --dg:#e07a5a; }
 html[data-skin="fases"]{ --bg1:#241510; --bg2:#150b08; --card:#2b1914; --card2:#21120e; --line:#8a5338; --ink:#f1d2bc; --muted:#c99f8a; --faint:#94705f; --accent:#e7a47a; --accent2:#8fa8e8; --ds:#6fbf8a; --dg:#f07a6a; }
 html[data-skin="perpetu"]{ --bg1:#06291d; --bg2:#031a12; --card:#0b3a2a; --card2:#072a1e; --line:#8a7432; --ink:#e6c873; --muted:#bfae78; --faint:#8a7d52; --accent:#d4af37; --accent2:#f2e6c4; --ds:#8fd6a8; --dg:#f08a7a; }
 html[data-skin="antaviana"]{ --bg1:#2e0f0a; --bg2:#1a0805; --card:#3a140e; --card2:#2a0d09; --line:#7a3a22; --ink:#f1e2c4; --muted:#ccad8e; --faint:#94735a; --accent:#d4af37; --accent2:#8fb0e8; --ds:#7fc89a; --dg:#f0806a; }
@@ -453,7 +453,7 @@ html.zz .wx-gran .emo{ filter:grayscale(1) sepia(1) hue-rotate(var(--zzh, 60deg)
           </div>
         </div>
 
-        <div class="dial" data-skin="capitaine" data-name="Capitaine"><div class="face rep"><svg id="esferaA" viewBox="0 0 600 600" role="img" aria-label="Rellotge Capitaine"></svg></div></div>
+        <div class="dial" data-skin="BLANCPAIN" data-name="BLANCPAIN"><div class="face rep"><svg id="esferaA" viewBox="0 0 600 600" role="img" aria-label="Rellotge BLANCPAIN"></svg></div></div>
         <div class="dial" data-skin="fases" data-name="Fases lunars"><div class="face rep"><svg id="esferaB" viewBox="0 0 600 600" role="img" aria-label="Rellotge de fases lunars"></svg></div></div>
         <div class="dial" data-skin="perpetu" data-name="Calendari perpetu"><div class="face rep"><svg id="esferaC" viewBox="0 0 600 600" role="img" aria-label="Rellotge de calendari perpetu"></svg></div></div>
         <div class="dial" data-skin="antaviana" data-name="Antaviana"><div class="face rep"><svg id="esferaD" viewBox="0 0 600 600" role="img" aria-label="Rellotge Antaviana"></svg></div></div>
@@ -2651,7 +2651,7 @@ function kasioTick(now){
 }
 const DIAL_DEFS = {
   mondaine: { tick: monTick },
-  capitaine: { tick: repTick(REP.A, true) },
+  BLANCPAIN: { tick: repTick(REP.A, true) },
   fases: { tick: repTick(REP.B, false), show: () => window.__animaLlunaB && window.__animaLlunaB() },
   perpetu: { tick: repTick(REP.C, false), show: () => { window.__animaLlunaC && window.__animaLlunaC(); window.__ajustaIcT && requestAnimationFrame(window.__ajustaIcT); } },
   antaviana: { tick: repTick(REP.D, true) },
@@ -2721,7 +2721,7 @@ function applySkin(){
   });
 }
 /* =====================================================================
-   TIC-TAC (motor de so de República, sense canvis): només amb la Capitaine (XM) i l'Antaviana
+   TIC-TAC (motor de so de República, sense canvis): només amb la BLANCPAIN (XM) i l'Antaviana
    ===================================================================== */
 let ctxAudio = null, ultimUsAudio = 0, soActiu = store.get('tdc.so', true), ticT = null, ticSeg = 0;
 function despertaAudio(){
@@ -2769,7 +2769,7 @@ function despertaAudio(){
     src.buffer = arr[Math.floor(Math.random()*arr.length)]; src.playbackRate.value = 1 + (Math.random()-.5)*.006;
     const g = ctx.createGain(); g.gain.value = .94 + Math.random()*.08; src.connect(g); g.connect(ticSortida); src.start(quan);
   }
-const TIC_SKINS = ['capitaine', 'antaviana'];
+const TIC_SKINS = ['BLANCPAIN', 'antaviana'];
 const ambTic = () => TIC_SKINS.includes(SKINS[dialIdx]);
 // cada segon, just quan salta la segonera (com a República). Amb les altres esferes no s'executa res.
 function rellotgeTicTac(){
