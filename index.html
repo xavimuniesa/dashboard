@@ -371,8 +371,9 @@ html.zz[data-halo] .np-temp, html.zz[data-halo] .wg-temp{ text-shadow:0 0 18px v
 .wx-gran{ container-type:inline-size; }
 .card.expanded .pane.wx-gran{ justify-content:space-between; }
 .wg-top{ display:flex; align-items:center; justify-content:center; gap:4cqw; flex:1 1 auto; }
-.wg-top .emo{ font-size:min(20cqw, 110px); line-height:1; }
-.wg-temp{ font-size:min(19cqw, 104px); font-weight:800; line-height:1; letter-spacing:-.02em; white-space:nowrap; }
+.wg-top .emo{ font-size:min(25cqw, 140px); line-height:1; }
+html.zz .wx-gran .emo{ filter:grayscale(1) sepia(1) hue-rotate(var(--zzh, 60deg)) saturate(var(--zzs, 2.5)) brightness(calc(.95 * var(--zzk, 1))); }
+.wg-temp{ font-size:min(25cqw, 136px); font-weight:800; line-height:1; letter-spacing:-.02em; white-space:nowrap; }
 .wg-desc{ font-size:min(6cqw, 26px); color:var(--muted); margin-top:6px; }
 .wg-kv{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
 .wg-kv > div{ background:var(--card2); border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:4px; }
@@ -381,11 +382,12 @@ html.zz[data-halo] .np-temp, html.zz[data-halo] .wg-temp{ text-shadow:0 0 18px v
 @media (orientation: landscape) and (max-height: 600px){
   /* apaïsat: la finestra gran fa l'alçada de la pantalla (com el rellotge) i ho posa tot en una fila */
   #wMeteo.expanded:has(.pane.on.wx-gran){ bottom:auto; height:calc(100dvh - 20px - env(safe-area-inset-bottom)); }
-  .card.expanded .pane.wx-gran{ display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto minmax(0,1fr);
+  .card.expanded .pane.wx-gran.on{ display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto minmax(0,1fr);
     column-gap:4cqw; align-items:center; justify-content:stretch; }
   .wx-gran .t{ grid-column:1 / -1; }
-  .wg-top{ gap:3cqw; min-width:0; }
-  .wg-top .emo{ font-size:min(13cqw, 26dvh); } .wg-temp{ font-size:min(13cqw, 25dvh); } .wg-desc{ font-size:min(4.2cqw, 7dvh); }
+  /* el cel a sobre i la temperatura a sota, tan grans com càpiguen */
+  .wg-top{ flex-direction:column; gap:1dvh; min-width:0; text-align:center; }
+  .wg-top .emo{ font-size:min(22cqw, 27dvh); } .wg-temp{ font-size:min(21cqw, 30dvh); } .wg-desc{ font-size:min(4.2cqw, 6dvh); margin-top:.5dvh; }
   .wg-kv{ grid-template-columns:1fr; gap:min(10px, 2.5dvh); }
   .wg-kv > div{ padding:min(12px, 2.6dvh) 16px; }
   .wg-kv span{ font-size:min(3.4cqw, 5dvh); } .wg-kv b{ font-size:min(7cqw, 12dvh); }
