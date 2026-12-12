@@ -29,7 +29,7 @@
   --sans:'Montserrat', system-ui, -apple-system, sans-serif;
   color-scheme: dark;
 }
-html[data-skin="BLANCPAIN"]{ --bg1:#22150c; --bg2:#140c07; --card:#2a1a10; --card2:#1d120a; --line:#6b4220; --ink:#ecd6a4; --muted:#bf9f6c; --faint:#8f7550; --accent:#c98a4b; --accent2:#4fae84; --ds:#4fae84; --dg:#e07a5a; }
+html[data-skin="capitaine"]{ --bg1:#22150c; --bg2:#140c07; --card:#2a1a10; --card2:#1d120a; --line:#6b4220; --ink:#ecd6a4; --muted:#bf9f6c; --faint:#8f7550; --accent:#c98a4b; --accent2:#4fae84; --ds:#4fae84; --dg:#e07a5a; }
 html[data-skin="fases"]{ --bg1:#241510; --bg2:#150b08; --card:#2b1914; --card2:#21120e; --line:#8a5338; --ink:#f1d2bc; --muted:#c99f8a; --faint:#94705f; --accent:#e7a47a; --accent2:#8fa8e8; --ds:#6fbf8a; --dg:#f07a6a; }
 html[data-skin="perpetu"]{ --bg1:#06291d; --bg2:#031a12; --card:#0b3a2a; --card2:#072a1e; --line:#8a7432; --ink:#e6c873; --muted:#bfae78; --faint:#8a7d52; --accent:#d4af37; --accent2:#f2e6c4; --ds:#8fd6a8; --dg:#f08a7a; }
 html[data-skin="antaviana"]{ --bg1:#2e0f0a; --bg2:#1a0805; --card:#3a140e; --card2:#2a0d09; --line:#7a3a22; --ink:#f1e2c4; --muted:#ccad8e; --faint:#94735a; --accent:#d4af37; --accent2:#8fb0e8; --ds:#7fc89a; --dg:#f0806a; }
@@ -453,7 +453,7 @@ html.zz .wx-gran .emo{ filter:grayscale(1) sepia(1) hue-rotate(var(--zzh, 60deg)
           </div>
         </div>
 
-        <div class="dial" data-skin="BLANCPAIN" data-name="BLANCPAIN"><div class="face rep"><svg id="esferaA" viewBox="0 0 600 600" role="img" aria-label="Rellotge BLANCPAIN"></svg></div></div>
+        <div class="dial" data-skin="capitaine" data-name="Capitaine"><div class="face rep"><svg id="esferaA" viewBox="0 0 600 600" role="img" aria-label="Rellotge Capitaine"></svg></div></div>
         <div class="dial" data-skin="fases" data-name="Fases lunars"><div class="face rep"><svg id="esferaB" viewBox="0 0 600 600" role="img" aria-label="Rellotge de fases lunars"></svg></div></div>
         <div class="dial" data-skin="perpetu" data-name="Calendari perpetu"><div class="face rep"><svg id="esferaC" viewBox="0 0 600 600" role="img" aria-label="Rellotge de calendari perpetu"></svg></div></div>
         <div class="dial" data-skin="antaviana" data-name="Antaviana"><div class="face rep"><svg id="esferaD" viewBox="0 0 600 600" role="img" aria-label="Rellotge Antaviana"></svg></div></div>
@@ -2651,7 +2651,7 @@ function kasioTick(now){
 }
 const DIAL_DEFS = {
   mondaine: { tick: monTick },
-  BLANCPAIN: { tick: repTick(REP.A, true) },
+  capitaine: { tick: repTick(REP.A, true) },
   fases: { tick: repTick(REP.B, false), show: () => window.__animaLlunaB && window.__animaLlunaB() },
   perpetu: { tick: repTick(REP.C, false), show: () => { window.__animaLlunaC && window.__animaLlunaC(); window.__ajustaIcT && requestAnimationFrame(window.__ajustaIcT); } },
   antaviana: { tick: repTick(REP.D, true) },
@@ -2721,7 +2721,7 @@ function applySkin(){
   });
 }
 /* =====================================================================
-   TIC-TAC (motor de so de República, sense canvis): només amb la BLANCPAIN (XM) i l'Antaviana
+   TIC-TAC (motor de so de República, sense canvis): només amb la Capitaine (XM) i l'Antaviana
    ===================================================================== */
 let ctxAudio = null, ultimUsAudio = 0, soActiu = store.get('tdc.so', true), ticT = null, ticSeg = 0;
 function despertaAudio(){
@@ -2769,7 +2769,7 @@ function despertaAudio(){
     src.buffer = arr[Math.floor(Math.random()*arr.length)]; src.playbackRate.value = 1 + (Math.random()-.5)*.006;
     const g = ctx.createGain(); g.gain.value = .94 + Math.random()*.08; src.connect(g); g.connect(ticSortida); src.start(quan);
   }
-const TIC_SKINS = ['BLANCPAIN', 'antaviana'];
+const TIC_SKINS = ['capitaine', 'antaviana'];
 const ambTic = () => TIC_SKINS.includes(SKINS[dialIdx]);
 // cada segon, just quan salta la segonera (com a República). Amb les altres esferes no s'executa res.
 function rellotgeTicTac(){
@@ -3011,20 +3011,38 @@ function avisos(m){
   return out;
 }
 const VENTS = ['N','NE','E','SE','S','SO','O','NO'];
+// Sensació tèrmica amb el mètode de l'AEMET (el mateix que fan servir els serveis meteorològics):
+//  · fred (T ≤ 10 °C i vent > 4,8 km/h): índex de refredament pel vent (wind chill)
+//      STF = 13,1267 + 0,6215·T − 11,37·V^0,16 + 0,3965·T·V^0,16   (V en km/h)
+//  · calor (T ≥ 27 °C i humitat ≥ 40 %): índex de calor (heat index, regressió de Rothfusz)
+//  · entre mig: la sensació és la temperatura mateixa
+// (Abans es feia servir la «temperatura aparent» d'Open-Meteo, que en dies humits i freds dona uns graus menys.)
+function sensacio(t, hr, v){
+  if (t == null) return null;
+  if (t <= 10 && v > 4.8){ const p = Math.pow(v, 0.16); return Math.min(t, 13.1267 + 0.6215*t - 11.37*p + 0.3965*t*p); }
+  if (t >= 27 && hr >= 40){
+    const F = t * 9/5 + 32, R = hr;
+    const hi = -42.379 + 2.04901523*F + 10.14333127*R - 0.22475541*F*R - 6.83783e-3*F*F - 5.481717e-2*R*R
+      + 1.22874e-3*F*F*R + 8.5282e-4*F*R*R - 1.99e-6*F*F*R*R;
+    return Math.max(t, (hi - 32) * 5/9);
+  }
+  return t;
+}
 function pintaTemps(m){
+  const c0 = m.current || {}, sens = sensacio(c0.temperature_2m, c0.relative_humidity_2m, c0.wind_speed_10m);
   const c = m.current || {}, h = m.hourly || {}, dd = m.daily || {};
   const dia = c.is_day !== 0;
   const T = v => v == null ? '--' : Math.round(v);
   $('#wxEmo').textContent = $('#wxEmo2').textContent = wxEmo(c.weather_code, dia);
   $('#wxTemp').textContent = $('#wxTemp2').textContent = `${T(c.temperature_2m)} °C`;
   $('#npEmo').textContent = wxEmo(c.weather_code, dia); $('#npTemp').textContent = `${T(c.temperature_2m)}°`;
-  $('#npHum').textContent = `${T(c.relative_humidity_2m)} %`; $('#npSens').textContent = `${T(c.apparent_temperature)}°`;
+  $('#npHum').textContent = `${T(c.relative_humidity_2m)} %`; $('#npSens').textContent = `${T(sens)}°`;
   $('#wxHum').textContent = `Humitat ${T(c.relative_humidity_2m)} %`;
   $('#wxDesc').textContent = wxTxt(c.weather_code);
   // finestra gran (només el que es mira d'un cop d'ull)
   $('#wxEmo3').textContent = wxEmo(c.weather_code, dia); $('#wxTemp3').textContent = `${T(c.temperature_2m)} °C`;
   $('#wxDesc3').textContent = wxTxt(c.weather_code);
-  $('#wxHum3').textContent = `${T(c.relative_humidity_2m)} %`; $('#wxSens3').textContent = `${T(c.apparent_temperature)} °C`;
+  $('#wxHum3').textContent = `${T(c.relative_humidity_2m)} %`; $('#wxSens3').textContent = `${T(sens)} °C`;
   $('#wxMaxMin').innerHTML = dd.temperature_2m_max ? `màx <b>${T(dd.temperature_2m_max[0])}°</b><br>mín <b>${T(dd.temperature_2m_min[0])}°</b>` : '';
   // tendència de la pressió (ara respecte de fa 3 hores)
   const ih = (h.time || []).findIndex(t => t.slice(0, 13) === (c.time || '').slice(0, 13));
@@ -3034,7 +3052,7 @@ function pintaTemps(m){
   const pp = ih >= 0 && h.precipitation_probability ? Math.max(...h.precipitation_probability.slice(ih, ih + 6).map(v => v || 0)) : null;
   const dir = c.wind_direction_10m == null ? '' : ' ' + VENTS[Math.round(c.wind_direction_10m / 45) % 8];
   $('#wxKv').innerHTML = [
-    ['Humitat', `${T(c.relative_humidity_2m)} %`], ['Sensació', `${T(c.apparent_temperature)} °C`], ['Pressió', `${T(c.surface_pressure)} hPa ${tend}`],
+    ['Humitat', `${T(c.relative_humidity_2m)} %`], ['Sensació', `${T(sens)} °C`], ['Pressió', `${T(c.surface_pressure)} hPa ${tend}`],
     ['Vent', `${T(c.wind_speed_10m)} km/h${dir}`], ['Pluja · 6 h', pp == null ? '--' : `${pp} %`], ['Índex UV', uv == null ? '--' : Math.round(uv)]
   ].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
   // properes hores
@@ -3075,7 +3093,7 @@ function pintaGeo(){
 function carregaLloc(lat, lon, src){
   geo.lat = lat; geo.lon = lon; geo.src = src; marca('Ubicació', src);
   const q = `latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}`;
-  getJSON(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure,precipitation&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m,surface_pressure,uv_index,is_day&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min&timezone=auto&past_hours=3&forecast_hours=16&forecast_days=2`)
+  getJSON(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,relative_humidity_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure,precipitation&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m,surface_pressure,uv_index,is_day&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min&timezone=auto&past_hours=3&forecast_hours=16&forecast_days=2`)
     .then(m => { pintaTemps(m); marca('El temps (Open-Meteo)', 'ok'); }).catch(e => { marca('El temps (Open-Meteo)', 'error: ' + e.message); if (!geo.tz) $('#wxHum').textContent = 'Sense dades ara'; });
   // el nom del lloc només es torna a demanar si ens hem mogut més d'1 km
   const mogut = geo.nomLL ? Math.hypot((lat - geo.nomLL[0]) * 111, (lon - geo.nomLL[1]) * 83) : Infinity;
